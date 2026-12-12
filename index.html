@@ -354,6 +354,7 @@ async function deleteEditingSound() {
   saveLocal();
   closeRename();
   setStatus('Supprimé : "' + removed.label + '"');
+  await removeSoundFromWorker(removed.url);
 }
 function downloadEditingSound() {
   if (editingIndex === null || !sounds[editingIndex]) return;
@@ -370,6 +371,16 @@ function downloadEditingSound() {
   link.click();
   link.remove();
   setStatus('Téléchargement lancé : "' + item.label + '"');
+}
+async function removeSoundFromWorker(soundUrl) {
+  if (!soundUrl) return;
+  try {
+    await fetch(WORKER_URL + '/sound', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: soundUrl })
+    });
+  } catch (_) {}
 }
 
     function playSound(sound, btnEl) {
